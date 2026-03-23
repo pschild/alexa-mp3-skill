@@ -1,0 +1,112 @@
+{
+    "interactionModel": {
+        "languageModel": {
+            "invocationName": "mein player",
+            "intents": [
+                {
+                    "name": "PlayAudioIntent",
+                    "slots": [
+                        {
+                            "name": "trackName",
+                            "type": "TRACK_NAMES"
+                        }
+                    ],
+                    "samples": [
+                        "spiele {trackName}",
+                        "spiel {trackName}",
+                        "starte {trackName}",
+                        "spiele {trackName} ab",
+                        "bitte spiele {trackName}",
+                        "ich möchte {trackName} hören",
+                        "{trackName} abspielen",
+                        "{trackName} spielen",
+                        "{trackName}",
+                        "spiele das lied {trackName}"
+                    ]
+                },
+                {
+                    "name": "ListTracksIntent",
+                    "slots": [],
+                    "samples": [
+                        "welche lieder gibt es",
+                        "was kann ich hören",
+                        "zeig mir die liste"
+                    ]
+                },
+                {
+                    "name": "AMAZON.PauseIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.ResumeIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.CancelIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.StopIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.HelpIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.NextIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.PreviousIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.FallbackIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.NavigateHomeIntent",
+                    "samples": []
+                }
+            ],
+            "types": [
+                {
+                    "name": "TRACK_NAMES",
+                    "values": [
+                        {
+                            "name": {
+                                "value": "dondiablo",
+                                "synonyms": [
+                                    "don diablo",
+                                    "parookaville"
+                                ]
+                            }
+                        },
+                        {
+                            "name": {
+                                "value": "hilda"
+                            }
+                        },
+                        {
+                            "name": {
+                                "value": "weekend",
+                                "synonyms": [
+                                    "wochenende"
+                                ]
+                            }
+                        },
+                        {
+                            "name": {
+                                "value": "psycho",
+                                "synonyms": [
+                                    "psycho"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

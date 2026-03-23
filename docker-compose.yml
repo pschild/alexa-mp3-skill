@@ -1,0 +1,95 @@
+version: '3.8'
+
+services:
+  # ============================================
+  # MP3-Konvertierung (läuft einmalig vor Start)
+  # ============================================
+  mp3-convert:
+    image: jrottenberg/ffmpeg:4-alpine
+    container_name: mp3-convert
+    entrypoint: /bin/sh
+    command: /scripts/convert.sh
+    volumes:
+      - ./media:/media-source:ro
+      - media-converted:/media-converted
+      - ./nginx/convert.sh:/scripts/convert.sh:ro
+
+  # ============================================
+  # Alexa Skill (Node.js)
+  # ============================================
+  alexa-skill:
+    build: ./skill
+    container_name: alexa-skill
+    environment:
+      - PORT=3000
+      - BASE_URL=${BASE_URL}
+      - NODE_ENV=production
+      - MEDIA_DIR=/media-converted
+    volumes:
+      - media-converted:/media-converted:ro
+    depends_on:
+      mp3-convert:
+        condition: service_completed_successfully
+    networks:
+      - alexa-net
+    restart: unless-stopped
+
+  # ============================================
+  # Nginx (Reverse Proxy + MP3 Serving)
+  # ============================================
+  nginx:
+    image: nginx:alpine
+    container_name: alexa-nginx
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - media-converted:/usr/share/nginx/media:ro
+    depends_on:
+      mp3-convert:
+        condition: service_completed_successfully
+      alexa-skill:
+        condition: service_started
+    networks:
+      - alexa-net
+    ports:
+      - "81:80"
+    restart: unless-stopped
+
+  # ============================================
+  # Cloudflare Tunnel
+  # ============================================
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflare-tunnel
+    command: tunnel run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - nginx
+    networks:
+      - alexa-net
+    restart: unless-stopped
+
+  # ============================================
+  # FTP Server (Media Upload)
+  # ============================================
+  ftp:
+    image: delfer/alpine-ftp-server
+    container_name: alexa-ftp
+    environment:
+      - USERS=${FTP_USER}|${FTP_PASS}|/media
+      - ADDRESS=0.0.0.0
+      - MIN_PORT=21000
+      - MAX_PORT=21010
+    volumes:
+      - ./media:/media
+    ports:
+      - "21:21"
+      - "21000-21010:21000-21010"
+    restart: unless-stopped
+
+volumes:
+  media-converted:
+
+networks:
+  alexa-net:
+    driver: bridge

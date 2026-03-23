@@ -1,0 +1,14 @@
+{
+  "name": "alexa-mp3-skill",
+  "version": "1.0.0",
+  "description": "Alexa Skill zum Abspielen von MP3 Dateien",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "ask-sdk": "^2.14.0",
+    "ask-sdk-express-adapter": "^2.14.0",
+    "express": "^4.18.2"
+  }
+}
